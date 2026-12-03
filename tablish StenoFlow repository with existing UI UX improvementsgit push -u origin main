@@ -1,0 +1,110 @@
+ .env.example                                      |    15 [32m+[m
+ .gitignore                                        |     9 [32m+[m
+ AGENTS.md                                         |     9 [32m+[m
+ CLAUDE.md                                         |     1 [32m+[m
+ README.md                                         |    35 [32m+[m
+ docs/ARCHITECTURE.md                              |    41 [32m+[m
+ docs/BACKEND.md                                   |    43 [32m+[m
+ docs/KEYBOARD_COURSES.md                          |     9 [32m+[m
+ docs/UI_UX_REDESIGN.md                            |   840 [32m++[m
+ next-env.d.ts                                     |     7 [32m+[m
+ next.config.ts                                    |     3 [32m+[m
+ package-lock.json                                 |  4092 [32m++++++++[m
+ package.json                                      |     1 [32m+[m
+ postcss.config.mjs                                |     1 [32m+[m
+ public/favicon.svg                                |     1 [32m+[m
+ public/magazines/kc/Kailash Chandra Volume 1.pdf  |   Bin [31m0[m -> [32m2491793[m bytes
+ public/magazines/kc/Kailash Chandra Volume 10.pdf |   Bin [31m0[m -> [32m2280385[m bytes
+ public/magazines/kc/Kailash Chandra Volume 11.pdf |   Bin [31m0[m -> [32m2132361[m bytes
+ public/magazines/kc/Kailash Chandra Volume 12.pdf |   Bin [31m0[m -> [32m2314544[m bytes
+ public/magazines/kc/Kailash Chandra Volume 13.pdf |   Bin [31m0[m -> [32m2103912[m bytes
+ public/magazines/kc/Kailash Chandra Volume 14.pdf |   Bin [31m0[m -> [32m2637093[m bytes
+ public/magazines/kc/Kailash Chandra Volume 15.pdf |   Bin [31m0[m -> [32m2370523[m bytes
+ public/magazines/kc/Kailash Chandra Volume 16.pdf |   Bin [31m0[m -> [32m2383469[m bytes
+ public/magazines/kc/Kailash Chandra Volume 17.pdf |   Bin [31m0[m -> [32m2468807[m bytes
+ public/magazines/kc/Kailash Chandra Volume 18.pdf | 10540 [32m++++++++++++++++++++[m
+ public/magazines/kc/Kailash Chandra Volume 19.pdf |   Bin [31m0[m -> [32m2986468[m bytes
+ public/magazines/kc/Kailash Chandra Volume 2.pdf  |   Bin [31m0[m -> [32m3013625[m bytes
+ public/magazines/kc/Kailash Chandra Volume 20.pdf |   Bin [31m0[m -> [32m2616386[m bytes
+ public/magazines/kc/Kailash Chandra Volume 21.pdf |   Bin [31m0[m -> [32m2727120[m bytes
+ public/magazines/kc/Kailash Chandra Volume 22.pdf |   Bin [31m0[m -> [32m2665144[m bytes
+ public/magazines/kc/Kailash Chandra Volume 23.pdf |   Bin [31m0[m -> [32m2487628[m bytes
+ public/magazines/kc/Kailash Chandra Volume 24.pdf |   Bin [31m0[m -> [32m2770192[m bytes
+ public/magazines/kc/Kailash Chandra Volume 3.pdf  |   Bin [31m0[m -> [32m2452618[m bytes
+ public/magazines/kc/Kailash Chandra Volume 4.pdf  |   Bin [31m0[m -> [32m2767754[m bytes
+ public/magazines/kc/Kailash Chandra Volume 5.pdf  |   Bin [31m0[m -> [32m3099072[m bytes
+ public/magazines/kc/Kailash Chandra Volume 6.pdf  |   Bin [31m0[m -> [32m3038943[m bytes
+ public/magazines/kc/Kailash Chandra Volume 7.pdf  |   Bin [31m0[m -> [32m2304837[m bytes
+ public/magazines/kc/Kailash Chandra Volume 8.pdf  |   Bin [31m0[m -> [32m2478709[m bytes
+ public/magazines/kc/Kailash Chandra Volume 9.pdf  |   Bin [31m0[m -> [32m2299960[m bytes
+ public/resources/first-week.pdf                   |    84 [32m+[m
+ public/resources/transcription.pdf                |    81 [32m+[m
+ public/resources/vocabulary.pdf                   |    81 [32m+[m
+ scratch/add_advanced_modules.js                   |    42 [32m+[m
+ scratch/add_levels.js                             |   104 [32m+[m
+ scratch/add_scroll.js                             |    22 [32m+[m
+ scratch/apply_monkey.js                           |    69 [32m+[m
+ scratch/apply_monkey_css.js                       |   115 [32m+[m
+ scratch/fix_curriculum.js                         |   249 [32m+[m
+ scratch/generate_curriculum.js                    |    97 [32m+[m
+ scratch/monkey_ui.js                              |    69 [32m+[m
+ scratch/update_curriculum_text.js                 |    76 [32m+[m
+ scratch/update_english_curriculum.js              |    74 [32m+[m
+ scratch/update_modes.js                           |   117 [32m+[m
+ scratch/update_type.js                            |    13 [32m+[m
+ scripts/append_dictations.py                      |   203 [32m+[m
+ scripts/generate_resources.py                     |   103 [32m+[m
+ src/app/[info]/page.tsx                           |    11 [32m+[m
+ src/app/api/admin/route.ts                        |    49 [32m+[m
+ src/app/api/attempts/route.ts                     |    25 [32m+[m
+ src/app/api/billing-portal/route.ts               |    15 [32m+[m
+ src/app/api/checkout/route.ts                     |    18 [32m+[m
+ src/app/api/coach/route.ts                        |    20 [32m+[m
+ src/app/api/content/route.ts                      |    26 [32m+[m
+ src/app/api/plans/route.ts                        |    17 [32m+[m
+ src/app/api/preferences/route.ts                  |    31 [32m+[m
+ src/app/api/profile/route.ts                      |    20 [32m+[m
+ src/app/api/subscription/route.ts                 |    10 [32m+[m
+ src/app/api/uploads/route.ts                      |    16 [32m+[m
+ src/app/api/webhooks/stripe/route.ts              |    27 [32m+[m
+ src/app/app/[section]/page.tsx                    |    14 [32m+[m
+ src/app/app/layout.tsx                            |     2 [32m+[m
+ src/app/app/page.tsx                              |     2 [32m+[m
+ src/app/auth/callback/route.ts                    |    18 [32m+[m
+ src/app/design-system.css                         |     8 [32m+[m
+ src/app/globals.css                               |     6 [32m+[m
+ src/app/guides/[slug]/page.tsx                    |    18 [32m+[m
+ src/app/home.css                                  |    16 [32m+[m
+ src/app/home.css.bak                              |    16 [32m+[m
+ src/app/layout.tsx                                |    10 [32m+[m
+ src/app/login/page.tsx                            |    70 [32m+[m
+ src/app/page.tsx                                  |    57 [32m+[m
+ src/app/pricing/page.tsx                          |    12 [32m+[m
+ src/app/reset-password/page.tsx                   |    24 [32m+[m
+ src/app/robots.ts                                 |     2 [32m+[m
+ src/app/sitemap.ts                                |     2 [32m+[m
+ src/app/workspace-design.css                      |  2416 [32m+++++[m
+ src/components/account-control.css                |    78 [32m+[m
+ src/components/account-control.tsx                |    88 [32m+[m
+ src/components/app-shell.tsx                      |   485 [32m+[m
+ src/components/brand.tsx                          |     2 [32m+[m
+ src/components/reminder-effect.tsx                |     4 [32m+[m
+ src/features/admin-dictation-form.tsx             |    14 [32m+[m
+ src/features/admin-panel.tsx                      |    41 [32m+[m
+ src/features/admin.tsx                            |     1 [32m+[m
+ src/features/analytics.tsx                        |     7 [32m+[m
+ src/features/dashboard.tsx                        |   821 [32m++[m
+ src/features/dictations/dictations-view.tsx       |    72 [32m+[m
+ src/features/dictations/dictations.css            |   158 [32m+[m
+ src/features/learning/content.ts                  |    14 [32m+[m
+ src/features/learning/hindi-input-guide.tsx       |     3 [32m+[m
+ src/features/learning/learning-view.tsx           |    70 [32m+[m
+ src/features/learning/learning.css                |     5 [32m+[m
+ src/features/learning/notifications-view.tsx      |    13 [32m+[m
+ src/features/learning/personal-passages.tsx       |    76 [32m+[m
+ src/features/learning/profile-view.tsx            |    23 [32m+[m
+ src/features/learning/resource-view.tsx           |    40 [32m+[m
+ src/features/learning/resources.ts                |    40 [32m+[m
+ src/features/learning/study-plan.tsx              |    39 [32m+[m
+ src/features/learning/weak-review.tsx             |    18 [32m+[m
+ src/features/library.tsx                          |     8 [32m

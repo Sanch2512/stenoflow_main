@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
+artifacts/
+tmp/
+KC magzine/
+public/magazines/kc/*.pdf
