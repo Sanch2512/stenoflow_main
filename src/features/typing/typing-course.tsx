@@ -1,18 +1,28 @@
 'use client';
 import {useEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,CheckCircle2,Clock3,Keyboard,RotateCcw,Target} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Clock3,Keyboard,RotateCcw,Target} from 'lucide-react';
 import {useProgress} from '@/lib/store';
 import {scoreAttempt} from '@/lib/scoring';
 import {courseLayouts,courseUrl,isCourseLayout,type CourseLayoutId} from './course-config';
 import {typingLessons,type CourseLesson} from './curriculum';
-import {convertKeystrokes,getTypingLayout} from './layouts';
+import {convertKeystrokes,getKeyMap,getTypingLayout} from './layouts';
 import KeyboardGuide,{physicalCharacter} from './keyboard-guide';
 import {lessonMetrics,passesLesson} from './lesson-metrics';
+import TypingHub from './typing-hub';
+import TypingResults from './typing-results';
+import styles from './typing-learning.module.css';
 import './typing-course.css';
 
 type InputMode='keys'|'unicode';
 const displayTime=(seconds:number)=>`${Math.floor(seconds/60).toString().padStart(2,'0')}:${Math.floor(seconds%60).toString().padStart(2,'0')}`;
+
+function HindiOutput({ value }: { value: string }) {
+ return <div className={`typing-preview ${styles.hindiOutput}`} aria-labelledby="lesson-hindi-output">
+  <div><strong id="lesson-hindi-output">Your Hindi input</strong><small>Converted output</small></div>
+  <p lang="hi">{value || 'आपकी टाइपिंग यहाँ दिखेगी'}</p>
+ </div>;
+}
 
 export default function TypingCourse({layoutParam,lessonParam}:{layoutParam:string|null;lessonParam:string|null}){
  const progress=useProgress();
@@ -20,42 +30,46 @@ export default function TypingCourse({layoutParam,lessonParam}:{layoutParam:stri
  const layout=courseLayouts.find(item=>item.id===layoutId)!;
  const lessons=typingLessons.filter(item=>item.layoutId===layoutId);
  const lesson=lessonParam?lessons.find(item=>item.id===lessonParam):undefined;
- const complete=lessons.filter(item=>progress.state.lessonIds.includes(item.id)).length;
- const [selectedModule,setSelectedModule]=useState('All modules');
  if(!progress.ready)return <div className="loading-shell"><div className="skeleton"/><div className="skeleton"/></div>;
- return <section className="typing-course">
-  <div className="typing-course-head"><div><p className="typing-overline">TYPING SCHOOL / {layout.language.toUpperCase()}</p><h1>{lesson?lesson.title:layout.name}</h1><p>{lesson?lesson.description:layout.description}</p></div>{lesson&&<Link className="typing-back" href={courseUrl(layoutId)}><ArrowLeft size={16}/> All lessons</Link>}</div>
-  <nav className="typing-layout-picker" aria-label="Keyboard layout courses">{courseLayouts.map(item=><Link key={item.id} href={courseUrl(item.id)} className={item.id===layoutId?'is-active':''} aria-current={item.id===layoutId?'page':undefined}><span>{item.label}</span><small>{item.language}</small></Link>)}</nav>
-  {lesson?<LessonPlayer key={lesson.id} lesson={lesson} layoutId={layoutId}/>:<>
-   <div className="typing-course-intro"><div><p className="typing-overline">YOUR COURSE</p><h2>Learn the keys.<br/><em>Build your rhythm.</em></h2><p>{layout.note}</p></div><div className="typing-course-progress"><strong>{complete}<span> / {lessons.length}</span></strong><span>Lessons completed</span><div className="typing-progress-track"><i style={{width:`${lessons.length?complete/lessons.length*100:0}%`}}/></div></div></div>
-   <KeyboardGuide layoutId={layoutId}/>
-   <div className="typing-modules"><div><h2>Lessons</h2><p>Start at the beginning or choose the skill you want to strengthen.</p></div><div className="typing-module-tabs" role="group" aria-label="Filter lessons by module">{['All modules',...new Set(lessons.map(item=>item.module))].map(module=><button type="button" className={module===selectedModule?'is-active':''} key={module} onClick={()=>setSelectedModule(module)}>{module}</button>)}</div></div>
-   {Array.from(new Set(lessons.map(item=>item.module))).filter(module=>selectedModule==='All modules'||module===selectedModule).map((module,index)=><section className="typing-module" key={module}><div className="typing-module-heading"><div><span>MODULE {String(index+1).padStart(2,'0')}</span><h3>{module}</h3></div><span>{lessons.filter(item=>item.module===module&&progress.state.lessonIds.includes(item.id)).length} / {lessons.filter(item=>item.module===module).length} complete</span></div><div className="typing-lesson-list">{lessons.filter(item=>item.module===module).map((item,order)=><Link key={item.id} href={courseUrl(layoutId,item.id)} className="typing-lesson-row"><span className={`typing-lesson-index ${progress.state.lessonIds.includes(item.id)?'is-complete':''}`}>{progress.state.lessonIds.includes(item.id)?<CheckCircle2 size={18}/>:String(order+1).padStart(2,'0')}</span><div><h4>{item.title}</h4><p>{item.description}</p></div><span className="typing-lesson-meta">{Math.round(item.durationSeconds/60)} min · {item.targetAccuracy}% accuracy</span><ArrowRight size={18}/></Link>)}</div></section>)}
-  </>}
- </section>;
+ return lesson ? <section className={'typing-course ' + styles.player}>
+  <header className={styles.playerHeader}>
+   <Link href={courseUrl(layoutId)} className="typing-back"><ArrowLeft size={17} aria-hidden="true"/> Learning path</Link>
+   <div><p>{layout.name} · {lesson.module}</p><h1>{lesson.title}</h1><p>{lesson.description}</p></div>
+  </header>
+  <LessonPlayer key={lesson.id} lesson={lesson} layoutId={layoutId} nextLesson={lessons[lessons.indexOf(lesson)+1]}/>
+ </section> : <TypingHub layoutId={layoutId} lessons={lessons} lessonIds={progress.state.lessonIds} attempts={progress.state.attempts}/>;
 }
 
-function LessonPlayer({lesson,layoutId}:{lesson:CourseLesson;layoutId:CourseLayoutId}){
+function LessonPlayer({lesson,layoutId,nextLesson}:{lesson:CourseLesson;layoutId:CourseLayoutId;nextLesson?:CourseLesson}){
  const progress=useProgress();
  const input=useRef<HTMLTextAreaElement>(null);
+ const passage=useRef<HTMLDivElement>(null);
  const [inputMode,setInputMode]=useState<InputMode>('keys');
  const [raw,setRaw]=useState('');const [unicode,setUnicode]=useState('');const [activeKey,setActiveKey]=useState('');const [running,setRunning]=useState(false);const [elapsed,setElapsed]=useState(0);const [finished,setFinished]=useState(false);const [backspaces,setBackspaces]=useState(0);
  const [notice,setNotice]=useState('');
  const displayed=inputMode==='keys'?convertKeystrokes(layoutId,raw):unicode;
  const metrics=useMemo(()=>lessonMetrics(lesson.text,displayed,Math.max(1,elapsed),finished),[lesson.text,displayed,elapsed,finished]);
  const passed=finished&&passesLesson(metrics,lesson.targetWpm,lesson.targetAccuracy);
+ const hindi=layoutId!=='en_qwerty';
+ const converted=hindi&&inputMode==='keys';
+ const sample=layoutId==='hi_inscript'?'kj lj lk':'dj rj rd';
+ const keyMap=getKeyMap(layoutId);
+ const lessonKeys=[...new Set(lesson.focusKeys)].filter(key=>key.trim()).slice(0,6);
+ const assistance=finished?'This attempt is finished. Choose Try again to practise the keys.':
+  running?(converted?'Type on your laptop keyboard or use the on-screen keys.':inputMode==='keys'?'Type on your keyboard or use the on-screen keys.':hindi?'Type using your device’s configured Hindi input method.':'Type using your device’s keyboard.'):
+  elapsed>0?'Resume the lesson to continue typing.':inputMode==='keys'?'Start the lesson to type with a physical keyboard or the on-screen keys.':hindi?'Start the lesson, then type with your device’s configured Hindi input method.':'Start the lesson, then type with your device’s keyboard.';
  useEffect(()=>{if(!running)return;const timer=window.setInterval(()=>setElapsed(value=>value+1),1000);return()=>window.clearInterval(timer)},[running]);
  useEffect(()=>{if(running&&elapsed>=lesson.durationSeconds)finish();},[elapsed,running,lesson.durationSeconds]);
  useEffect(()=>{if(running&&displayed.length>=lesson.text.length&&metrics.accuracy>=95)finish();},[displayed,running,lesson.text.length,metrics.accuracy]);
 
  useEffect(() => {
-   const container = document.querySelector('.monkey-text') as HTMLElement;
-   const caret = document.querySelector('.caret') as HTMLElement;
+   const container = passage.current;
+   const caret = container?.querySelector<HTMLElement>('.caret');
    if (container && caret) {
      const containerRect = container.getBoundingClientRect();
      const caretRect = caret.getBoundingClientRect();
      const offset = caretRect.top - containerRect.top + container.scrollTop;
-     container.scrollTop = offset - container.clientHeight / 2;
+     if (caretRect.top < containerRect.top || caretRect.bottom > containerRect.bottom) container.scrollTop = offset - container.clientHeight / 2;
    }
  }, [displayed, running]);
  function start(){
@@ -75,18 +89,19 @@ function LessonPlayer({lesson,layoutId}:{lesson:CourseLesson;layoutId:CourseLayo
  function changeMode(mode:InputMode){if(running||raw||unicode){setNotice('Restart this lesson before changing input mode.');return}setInputMode(mode);setNotice('')}
  function addKey(key:string){if(!running||finished)return;if(key==='Backspace'){setRaw(value=>value.slice(0,-1));setBackspaces(value=>value+1)}else setRaw(value=>value+key);setActiveKey(key);input.current?.focus()}
  function onKeyDown(event:KeyboardEvent<HTMLTextAreaElement>){if(inputMode!=='keys'||!running)return;if(event.ctrlKey||event.metaKey||event.altKey)return;if(event.key==='Backspace'){event.preventDefault();addKey('Backspace');return}const key=physicalCharacter(event);if(key){event.preventDefault();addKey(key);return}if(event.key==='Enter'){event.preventDefault();addKey('\n')}}
- return <>
-  <div className="typing-lesson-intro"><div><p className="typing-overline">{lesson.module.toUpperCase()}</p><h2>{lesson.title}</h2><p>{lesson.description}</p><ul>{lesson.instructions.map(item=><li key={item}>{item}</li>)}</ul></div><div className="typing-lesson-goal"><span>LESSON TARGET</span><strong>{lesson.targetAccuracy}%</strong><small>accuracy &middot; {lesson.targetWpm} WPM</small><p>Complete at least 95% of the passage within {Math.round(lesson.durationSeconds/60)} minutes.</p></div></div>
-  <div className="typing-lesson-toolbar"><div className="typing-mode-select" role="group" aria-label="Input method"><button type="button" className={inputMode==='keys'?'is-active':''} onClick={()=>changeMode('keys')}>Built-in {layoutId==='hi_krutidev'?'legacy keys':'keyboard'}</button><button type="button" className={inputMode==='unicode'?'is-active':''} onClick={()=>changeMode('unicode')}>System Unicode input</button></div><span><Clock3 size={16}/>{displayTime(Math.max(0,lesson.durationSeconds-elapsed))} remaining</span></div>
-  {notice&&<p className="typing-notice" role="status">{notice}</p>}
-  {layoutId==='hi_krutidev'&&<p className="typing-notice">KrutiDev uses legacy glyph order. Type its physical key sequence below; the preview converts it to Unicode for feedback. Results do not export a KrutiDev font document.</p>}
-  
+ const exercise = <>
   {(!lesson.mode || lesson.mode === 'practice') && (
     <div className="typing-exercise monkey-type">
       <div className="typing-exercise-head"><span>TYPE THE PASSAGE</span><span>{metrics.completion}% complete</span></div>
-      <div className={`monkey-text ${running ? 'is-running' : ''}`} onClick={() => { if (!finished) { if (!running) start(); else input.current?.focus(); } }} lang={layoutId==='en_qwerty'?'en':'hi'}>
+      <div ref={passage} className={`monkey-text ${running ? 'is-running' : ''}`} onClick={() => { if (!finished) { if (!running) start(); else input.current?.focus(); } }} lang={layoutId==='en_qwerty'?'en':'hi'}>
         {lesson.text.split(' ').map((word, wordIdx, wordsArr) => {
           const wordStartIdx = wordsArr.slice(0, wordIdx).reduce((acc, w) => acc + w.length + 1, 0);
+          if (layoutId !== 'en_qwerty') {
+            const typed = displayed.slice(wordStartIdx, wordStartIdx + word.length);
+            const state = typed.length === word.length ? (typed === word ? 'correct' : 'incorrect') : '';
+            const current = running && displayed.length >= wordStartIdx && displayed.length <= wordStartIdx + word.length;
+            return <span key={wordIdx} className={styles.hindiWord} data-state={state}>{current && <span className="caret" aria-hidden="true"/>}{word}{' '}</span>;
+          }
           return (
             <div key={wordIdx} className="monkey-word">
               {word.split('').map((char, charIdx) => {
@@ -113,8 +128,9 @@ function LessonPlayer({lesson,layoutId}:{lesson:CourseLesson;layoutId:CourseLayo
         })}
         {displayed.length === lesson.text.length && running && <span className="caret end-caret"></span>}
       </div>
-      <textarea ref={input} value={inputMode==='keys'?raw:unicode} onChange={event=>{if(inputMode==='keys')setRaw(event.target.value);else setUnicode(event.target.value)}} onKeyDown={onKeyDown} onPaste={event=>{event.preventDefault();setNotice('Paste is disabled in lessons so the result measures your typing.')}} disabled={!running||finished} aria-label={inputMode==='keys'?'Type physical keyboard keys':'Type Unicode text'} lang={inputMode==='unicode'&&layoutId!=='en_qwerty'?'hi':'en'} spellCheck={false} autoCorrect="off" autoCapitalize="off" className="monkey-hidden-input" style={{ top: 0, left: 0 }}/>
-      {inputMode==='keys'&&layoutId!=='en_qwerty'&&<div className="typing-preview"><span>UNICODE PREVIEW</span><p lang="hi">{displayed||'आपकी टाइपिंग यहाँ दिखेगी'}</p></div>}
+      {converted&&<HindiOutput value={displayed}/>}
+      <label className={styles.inputLabel} htmlFor="typing-lesson-answer">{converted?'Keyboard sequence':'Your answer'}</label>
+      <textarea id="typing-lesson-answer" className={converted?styles.rawInput:undefined} ref={input} value={inputMode==='keys'?raw:unicode} onChange={event=>{if(inputMode==='keys')setRaw(event.target.value);else setUnicode(event.target.value)}} onKeyDown={onKeyDown} onPaste={event=>{event.preventDefault();setNotice('Paste is disabled in lessons so the result measures your typing.')}} disabled={!running||finished} lang={inputMode==='unicode'&&layoutId!=='en_qwerty'?'hi':'en'} spellCheck={false} autoCorrect="off" autoCapitalize="off" placeholder={running ? "Enter your answer" : "Start the lesson to enable typing"}/>
     </div>
   )}
 
@@ -133,7 +149,7 @@ function LessonPlayer({lesson,layoutId}:{lesson:CourseLesson;layoutId:CourseLayo
         </p>
       </div>
       <textarea ref={input} value={inputMode==='keys'?raw:unicode} onChange={event=>{if(inputMode==='keys')setRaw(event.target.value);else setUnicode(event.target.value)}} onKeyDown={onKeyDown} onPaste={event=>{event.preventDefault();setNotice('Paste is disabled.')}} disabled={!running||finished} aria-label="Type what you hear" lang={inputMode==='unicode'&&layoutId!=='en_qwerty'?'hi':'en'} spellCheck={false} autoCorrect="off" autoCapitalize="off" placeholder={running?'Start typing here...':''} />
-      {inputMode==='keys'&&layoutId!=='en_qwerty'&&<div className="typing-preview"><span>UNICODE PREVIEW</span><p lang="hi">{displayed||'आपकी टाइपिंग यहाँ दिखेगी'}</p></div>}
+      {converted&&<HindiOutput value={displayed}/>}
     </div>
   )}
 
@@ -151,13 +167,43 @@ function LessonPlayer({lesson,layoutId}:{lesson:CourseLesson;layoutId:CourseLayo
         <span>{inputMode==='keys'?'Physical key sequence':'Unicode text'}</span>
       </div>
       <textarea ref={input} value={inputMode==='keys'?raw:unicode} onChange={event=>{if(inputMode==='keys')setRaw(event.target.value);else setUnicode(event.target.value)}} onKeyDown={onKeyDown} onPaste={event=>{event.preventDefault();setNotice('Paste is disabled.')}} disabled={!running||finished} aria-label="Type your transcription" lang={inputMode==='unicode'&&layoutId!=='en_qwerty'?'hi':'en'} spellCheck={false} autoCorrect="off" autoCapitalize="off" placeholder={running?'Start transcribing here...':'Press Start lesson to begin.'} />
-      {inputMode==='keys'&&layoutId!=='en_qwerty'&&<div className="typing-preview"><span>UNICODE PREVIEW</span><p lang="hi">{displayed||'आपकी टाइपिंग यहाँ दिखेगी'}</p></div>}
+      {converted&&<HindiOutput value={displayed}/>}
     </div>
   )}
-  
-  <div className="typing-live-bar"><div><span>ACCURACY</span><strong>{metrics.accuracy.toFixed(1)}%</strong></div><div><span>SPEED</span><strong>{metrics.wpm.toFixed(1)} <small>WPM</small></strong></div><div><span>COMPLETION</span><strong>{metrics.completion}%</strong></div><div><span>ERRORS</span><strong>{metrics.errors}</strong></div></div>
-  <KeyboardGuide layoutId={layoutId} focusKeys={lesson.focusKeys} activeKey={activeKey} onKey={inputMode==='keys'?addKey:undefined}/>
+ </>;
+ if(finished) return <TypingResults lesson={lesson} nextLesson={nextLesson} layoutId={layoutId} passed={passed} metrics={metrics} seconds={Math.max(1,elapsed)} onRetry={reset}>{exercise}</TypingResults>;
+ return <>
+  <div className={styles.telemetry} aria-label="Lesson performance">
+   <div className={styles.countdown}><Clock3 size={18} aria-hidden="true"/><strong>{displayTime(Math.max(0,lesson.durationSeconds-elapsed))}</strong><span>Remaining</span></div>
+   <dl className={styles.metrics}>
+    <div><dt>Accuracy</dt><dd>{metrics.accuracy.toFixed(1)}%</dd></div>
+    <div><dt>Speed</dt><dd>{metrics.wpm.toFixed(1)} <small>WPM</small></dd></div>
+    <div><dt>Coverage</dt><dd>{metrics.completion}%</dd></div>
+    <div><dt>Errors</dt><dd>{metrics.errors}</dd></div>
+   </dl>
+  </div>
+  <div className={styles.targets}>
+   <span><Target size={17} aria-hidden="true"/><strong>Lesson targets</strong></span>
+   <dl><div><dt>Accuracy</dt><dd>{lesson.targetAccuracy}%</dd></div><div><dt>Speed</dt><dd>{lesson.targetWpm} WPM</dd></div><div><dt>Coverage</dt><dd>95%</dd></div></dl>
+  </div>
+  <div className="typing-lesson-toolbar"><div className="typing-mode-select" role="group" aria-label="Input method"><button type="button" className={inputMode==='keys'?'is-active':''} aria-pressed={inputMode==='keys'} onClick={()=>changeMode('keys')}>{hindi?'Built-in layout':'Built-in keyboard'}</button><button type="button" className={inputMode==='unicode'?'is-active':''} aria-pressed={inputMode==='unicode'} onClick={()=>changeMode('unicode')}>{hindi?'System Hindi input':'Device keyboard input'}</button></div></div>
+  {notice&&<p className="typing-notice" role="status">{notice}</p>}
+  {exercise}
   <div className="typing-lesson-actions">{!running&&!finished?<button className="typing-action-primary" onClick={start}><Keyboard size={17}/> {elapsed?'Resume lesson':'Start lesson'}</button>:null}{running&&<button className="typing-action-secondary" onClick={()=>setRunning(false)}>Pause</button>}{running&&<button className="typing-action-primary" onClick={finish}>Finish &amp; review <ArrowRight size={16}/></button>}{(finished||elapsed>0)&&<button className="typing-action-secondary" onClick={reset}><RotateCcw size={15}/> Try again</button>}</div>
-  {finished&&<div className={`typing-result ${passed?'is-pass':'is-retry'}`} role="status"><div>{passed?<CheckCircle2 size={30}/>:<Target size={30}/>}<div><h2>{passed?'Lesson complete':'Another round will help'}</h2><p>{passed?'Your result met both accuracy and speed targets. This lesson is saved as complete.':`Reach ${lesson.targetAccuracy}% accuracy and ${lesson.targetWpm} WPM while completing 95% of the passage. Your attempt has been saved for review.`}</p></div></div><Link href={courseUrl(layoutId)} className="typing-action-secondary">Back to course <ArrowRight size={16}/></Link></div>}
+  <details className={styles.assistance}>
+   <summary><Keyboard size={18} aria-hidden="true"/> Keyboard assistance <span>{inputMode==='keys' && running ? 'Interactive keys' : 'Layout reference'}</span></summary>
+   <p>{assistance}</p>
+   {lessonKeys.length>0&&<div className={styles.lessonKeys}><strong>Lesson keys</strong>{lessonKeys.map(key=><kbd key={key}>{key}</kbd>)}</div>}
+   <KeyboardGuide layoutId={layoutId} focusKeys={lesson.focusKeys} activeKey={activeKey} onKey={inputMode==='keys'?addKey:undefined}/>
+  </details>
+
+  {hindi&&<details className={styles.assistance}><summary>How Hindi input works</summary>
+   <p>Built-in layout converts physical key positions using {getTypingLayout(layoutId).name}. The keys follow a fixed layout, so Roman Hindi spelling can produce different text.</p>
+   <div className={styles.lessonKeys}>{[...new Set(sample.replaceAll(' ',''))].map(key=><span key={key}><kbd>{key.toUpperCase()}</kbd> <span lang="hi">{keyMap[key]}</span></span>)}</div>
+   <p><kbd>{sample}</kbd> → <strong lang="hi">{convertKeystrokes(layoutId,sample)}</strong></p>
+   <p>On touch devices, use the on-screen keys or switch to System Hindi input before starting. System Hindi input uses the Hindi keyboard configured on your device.</p>
+   {layoutId==='hi_krutidev'&&<p>KrutiDev sequences convert to Unicode for practice. The tutor does not export legacy-font documents.</p>}
+  </details>}
+  <details className={styles.assistance}><summary>Lesson instructions</summary><ul>{lesson.instructions.map(item=><li key={item}>{item}</li>)}</ul></details>
  </>;
 }

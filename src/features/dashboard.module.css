@@ -1,0 +1,1345 @@
+.dashboardPage {
+  min-width: 0;
+}
+
+.desktopHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+}
+
+.desktopHeader :global(.dashboard-heading) {
+  flex: 1;
+  min-width: 0;
+}
+
+.goalTracker {
+  display: flex;
+  min-width: 205px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.goalRing {
+  position: relative;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: #0f766e;
+}
+
+.goalRing::before {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--surface);
+  content: "";
+}
+
+.goalRing > span {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.goalRingComplete {
+  color: #15803d;
+}
+
+.goalText {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.goalLabel {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.goalValue {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.goalValue small {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.goalSuccess {
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.goalAction {
+  display: flex;
+  min-width: 205px;
+  min-height: 68px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.goalAction:focus-visible,
+.toolkitLink:focus-visible,
+.mobileSkillLink:focus-visible,
+.taskLink:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+
+.goalActionIcon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7f5f1;
+  color: #0f766e;
+}
+
+.goalActionText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.goalActionText small {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.goalActionText strong {
+  font-size: 13px;
+}
+
+.goalAction > svg:last-child {
+  flex: 0 0 auto;
+  color: var(--brand-primary);
+}
+
+.goalActionArrow {
+  flex: 0 0 auto;
+  color: var(--brand-primary);
+}
+
+.focusRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dailyConsistency {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.38fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.dailyConsistency > :global(.goalTracker),
+.dailyConsistency > :global(.goalAction) {
+  min-width: 0;
+  height: 100%;
+}
+
+.dailyConsistency .weeklyCard {
+  min-height: 92px;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(260px, 1fr);
+  gap: 8px 16px;
+  padding: 14px 16px;
+}
+
+.dailyConsistency .weekDays {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.dailyConsistency .weeklySummary {
+  grid-column: 1;
+}
+
+.performanceHistoryLink {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-default);
+}
+
+.performanceHistoryLink a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.focusRow :global(.dashboard-primary) {
+  min-height: 190px;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 20px;
+  padding: 22px 24px;
+}
+
+.focusRow :global(.dashboard-primary h2) {
+  margin-block: 7px 9px;
+  font-size: clamp(22px, 2.4vw, 29px);
+}
+
+.focusRow :global(.dashboard-primary-actions) {
+  margin-top: 15px;
+}
+
+.weeklyCard {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.weeklyHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.weeklyHeading h2,
+.featureHeading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.weeklyHeading p,
+.featureHeading p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.weeklyHeading a {
+  display: inline-flex;
+  min-height: 32px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  color: var(--brand-primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.weekDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.weekDay {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.weekDayToday {
+  color: var(--text-primary);
+  font-weight: 750;
+}
+
+.weekMarker {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--surface);
+  color: transparent;
+}
+
+.weekMarkerActive {
+  border-color: #bfe3da;
+  background: #e7f5f1;
+  color: #0f766e;
+}
+
+.weekMarkerToday {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.weeklySummary {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.setupChecklist {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.setupHeading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.setupHeading p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.setupList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setupItem {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 11px;
+}
+
+.setupItem a {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.practiceModes :global(.dashboard-quick-grid) {
+  gap: 12px;
+}
+
+.practiceModes :global(.dashboard-quick-card) {
+  min-height: 184px;
+  grid-template-rows: 64px minmax(48px, auto) 34px;
+  gap: 9px;
+  padding: 15px;
+}
+
+.practiceModes :global(.dashboard-card-visual) {
+  height: 64px;
+}
+
+.practiceModes :global(.dashboard-keyboard-visual span) {
+  width: 31px;
+  height: 31px;
+}
+
+.practiceModes :global(.dashboard-quick-copy) {
+  gap: 3px;
+}
+
+.practiceModes :global(.dashboard-quick-card strong) {
+  font-size: 15px;
+}
+
+.practiceModes :global(.dashboard-quick-card small) {
+  font-size: 12px;
+}
+
+.practiceModes :global(.dashboard-card-action) {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  align-self: end;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.practiceModes :global(.dashboard-card-action svg) {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.practiceModes :global(.dashboard-quick-card) {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.practiceModes :global(.dashboard-card-visual) {
+  width: 92px;
+  height: 64px;
+  border-radius: 12px;
+  justify-self: start;
+}
+
+.practiceModes :global(.dashboard-keyboard-visual) {
+  position: relative;
+  grid-template-columns: repeat(4, 27px);
+  align-content: center;
+  justify-content: center;
+  transform: rotate(-1deg);
+  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.10);
+}
+
+.practiceModes :global(.dashboard-keyboard-visual span) {
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(29, 78, 216, 0.16);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 rgba(29, 78, 216, 0.10);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.practiceModes :global(.dashboard-wave-visual) {
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.10);
+}
+
+.practiceModes :global(.dashboard-exam-visual) {
+  width: 92px;
+  align-content: center;
+  justify-items: center;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.10);
+}
+
+.performanceGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.performanceSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.performanceTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.performanceThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.performanceHorizontal {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.6fr) minmax(150px, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 104px;
+}
+
+.performanceHorizontal :global(.dashboard-metric-head) {
+  align-items: center;
+}
+
+.performanceHorizontal :global(.dashboard-metric-value) {
+  font-size: 20px;
+}
+
+.performanceHorizontal :global(.dashboard-metric-action) {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.recommendationGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.recommendationOne {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.recommendationTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.recommendationThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.progressEmpty {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 118px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.progressIllustration {
+  position: relative;
+  display: grid;
+  width: 82px;
+  height: 82px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.progressIllustration > span {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  width: 38px;
+  height: 2px;
+  background: #93c5fd;
+  transform: rotate(-18deg);
+  transform-origin: right;
+}
+
+.progressIllustration > span:last-child {
+  bottom: 24px;
+  width: 26px;
+  transform: rotate(-34deg);
+}
+
+.progressEmptyCopy {
+  min-width: 0;
+}
+
+.progressEmptyCopy h2 {
+  margin: 0 0 5px;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.progressEmptyCopy p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.progressEmpty > a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #0f766e;
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.featureHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.featurePanels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.featurePanel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border-default);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.featurePanel h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.featurePanel p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.featurePanel a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.examActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.featurePanelExam {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+
+.toolkit {
+  display: grid;
+  gap: 11px;
+}
+
+.toolkitGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.toolkitLink {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.toolkitLink svg {
+  flex: 0 0 auto;
+  color: var(--brand-primary);
+}
+
+.closingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.achievementLink,
+.practiceTip {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.achievementLink {
+  color: #b45309;
+  background: #fff7e6;
+  border-color: #f2d79c;
+}
+
+.achievementLink span,
+.practiceTip span {
+  display: grid;
+  gap: 2px;
+}
+
+.achievementLink strong,
+.practiceTip strong {
+  font-size: 12px;
+}
+
+.achievementLink small,
+.practiceTip small {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.practiceTip {
+  background: #e7f5f1;
+  border-color: #bfe3da;
+}
+
+.practiceTip > svg {
+  flex: 0 0 auto;
+  color: #0f766e;
+}
+
+.mobileHeading:global(.mobile-dashboard-heading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileHeadingCopy {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.mobileHeadingCopy > span {
+  color: #0e766e;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.mobileHeadingCopy h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(22px, 6vw, 28px);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.mobileHeadingCopy p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.mobileGoal {
+  min-width: 0;
+  padding: 7px;
+}
+
+.mobileGoal.goalTracker,
+.mobileGoal.goalAction {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.mobileGoal.goalTracker {
+  gap: 7px;
+}
+
+.mobileGoal .goalRing {
+  width: 42px;
+  height: 42px;
+}
+
+.mobileGoal .goalRing::before {
+  inset: 4px;
+}
+
+.mobileGoal .goalRing > span {
+  font-size: 9px;
+}
+
+.mobileGoal .goalLabel {
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.mobileGoal .goalValue {
+  font-size: 11px;
+}
+
+.mobileGoal .goalValue small {
+  font-size: 10px;
+}
+
+.mobileGoal.goalAction {
+  flex: 0 0 auto;
+  min-height: 44px;
+  gap: 5px;
+}
+
+.mobileGoal.goalAction .goalActionArrow,
+.mobileGoal.goalAction .goalActionText small {
+  display: none;
+}
+
+.mobileGoal.goalAction .goalActionText {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.mobileGoal.goalAction .goalActionText strong {
+  font-size: 12px;
+}
+
+.mobileGoal .goalActionIcon {
+  width: 34px;
+  height: 34px;
+}
+
+.mobileGoal .goalActionText small {
+  font-size: 10px;
+}
+
+.mobileGoal .goalActionText strong {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.mobileDashboard:global(.dashboard-mobile-layout) {
+  gap: 14px;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+}
+
+.mobileDashboard :global(.mobile-dashboard-focus) {
+  gap: 9px;
+  padding: 16px;
+  border-radius: 18px;
+}
+
+.mobileDashboard :global(.mobile-dashboard-focus h2) {
+  font-size: 20px;
+}
+
+.mobileDashboard :global(.mobile-dashboard-focus p) {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mobileDashboard :global(.mobile-dashboard-focus-action) {
+  min-height: 44px;
+  margin-top: 0;
+}
+
+.mobileDashboard :global(.mobile-dashboard-focus-secondary) {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  width: fit-content;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mobileQuickActions :global(.mobile-dashboard-actions) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.mobileQuickActions :global(.mobile-dashboard-actions > a) {
+  min-height: 76px;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  padding: 7px 3px;
+  text-align: center;
+}
+
+.mobileQuickActions :global(.mobile-dashboard-action-icon) {
+  width: 30px;
+  height: 30px;
+}
+
+.mobileQuickActions :global(.mobile-dashboard-actions strong) {
+  font-size: 10px;
+  line-height: 1.15;
+}
+
+.mobileQuickActions :global(.mobile-dashboard-actions small) {
+  display: none;
+}
+
+.mobileSection {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mobileSectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobileSectionHeading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.mobileSectionHeading a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand-primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mobileSkillGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobileSkillLink {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mobileSkillLink strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.mobileSkillLink small {
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.mobileTaskList {
+  display: grid;
+  gap: 7px;
+}
+
+.taskLink {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.taskLink > span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.taskLink strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskLink small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.mobileDashboard :global(.mobile-dashboard-recent-item) {
+  gap: 8px;
+  padding: 10px;
+}
+
+.mobileDashboard :global(.mobile-dashboard-recent-score) {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+}
+
+.mobileDashboard :global(.mobile-dashboard-recent-score small) {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+:global(.app-theme.dark) .goalRing {
+  color: #5eead4;
+}
+
+:global(.app-theme.dark) .goalRingComplete,
+:global(.app-theme.dark) .goalSuccess {
+  color: #86efac;
+}
+
+:global(.app-theme.dark) .mobileHeadingCopy > span {
+  color: #5eead4;
+}
+
+:global(.app-theme.dark) .mobileDashboard :global(.mobile-dashboard-recent-item a) {
+  color: #5eead4;
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+:global(.app-theme.dark) .weeklyCard,
+:global(.app-theme.dark) .goalTracker,
+:global(.app-theme.dark) .goalAction,
+:global(.app-theme.dark) .setupChecklist,
+:global(.app-theme.dark) .featurePanel,
+:global(.app-theme.dark) .toolkitLink,
+:global(.app-theme.dark) .mobileSkillLink,
+:global(.app-theme.dark) .taskLink {
+  background: #152a28;
+  border-color: rgba(226, 232, 240, 0.12);
+}
+
+:global(.app-theme.dark) .goalRing::before {
+  background: #152a28;
+}
+
+:global(.app-theme.dark) .weekMarker {
+  background: #152a28;
+  border-color: rgba(226, 232, 240, 0.16);
+}
+
+:global(.app-theme.dark) .weekMarkerActive {
+  background: #183f3b;
+  border-color: #27665d;
+  color: #a7f3d0;
+}
+
+:global(.app-theme.dark) .weekMarkerToday {
+  outline-color: #5eead4;
+}
+
+:global(.app-theme.dark) .goalActionIcon {
+  background: #183f3b;
+  color: #99f6e4;
+}
+
+:global(.app-theme.dark) .featurePanelExam {
+  background: #202745;
+  border-color: #384875;
+}
+
+:global(.app-theme.dark) .achievementLink {
+  background: #392f1d;
+  border-color: #65502a;
+  color: #fcd34d;
+}
+
+:global(.app-theme.dark) .practiceTip {
+  background: #183f3b;
+  border-color: #27665d;
+}
+
+:global(.app-theme.dark) .mobileDashboard :global(.mobile-dashboard-focus) {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 900px) {
+  .focusRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dailyConsistency {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dailyConsistency .weeklyCard {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .weeklyCard {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .weeklyHeading {
+    grid-column: 1;
+  }
+
+  .weekDays {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .weeklySummary {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 650px) {
+  .desktopHeader,
+  .focusRow,
+  .practiceModes,
+  .featurePanels {
+    display: none;
+  }
+
+  .mobileDashboard .weeklyCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mobileDashboard .weekDays {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .mobileDashboard .weeklySummary {
+    grid-column: 1;
+  }
+
+  .mobileDashboard .weekDays {
+    gap: 3px;
+  }
+
+  .mobileDashboard .weekMarker {
+    width: 23px;
+    height: 23px;
+  }
+
+  .mobileDashboard .setupChecklist {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .mobileDashboard .setupHeading p {
+    display: none;
+  }
+
+  .mobileDashboard .setupList {
+    display: grid;
+    gap: 5px;
+  }
+
+  .mobileDashboard .setupItem {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 5px;
+    padding: 5px 8px;
+  }
+
+  .mobileDashboard .toolkitGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mobileDashboard .featurePanel {
+    padding: 14px;
+  }
+
+  .mobileDashboard :global(.mobile-dashboard-actions) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mobileDashboard :global(.mobile-dashboard-actions > a) {
+    min-height: 104px;
+  }
+
+  .mobileDashboard .closingRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .progressEmpty {
+    grid-template-columns: 58px minmax(0, 1fr);
+    min-height: 104px;
+    gap: 11px;
+    padding: 12px;
+  }
+
+  .progressIllustration {
+    width: 58px;
+    height: 58px;
+  }
+
+  .progressEmptyCopy h2 {
+    font-size: 14px;
+  }
+
+  .progressEmptyCopy p {
+    font-size: 11px;
+  }
+
+  .progressEmpty > a {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .performanceTwo,
+  .performanceThree,
+  .recommendationTwo,
+  .recommendationThree {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .performanceHorizontal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    min-height: 112px;
+  }
+
+  .performanceHorizontal :global(.dashboard-metric-head) {
+    grid-column: 1;
+  }
+
+  .performanceHorizontal :global(.dashboard-metric-value),
+  .performanceHorizontal :global(p) {
+    grid-column: 1;
+  }
+
+  .performanceHorizontal :global(.dashboard-metric-action) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .mobileGoal.goalTracker {
+    display: flex;
+  }
+
+  .mobileGoal.goalAction {
+    display: flex;
+  }
+}
+
+@media (max-width: 390px) {
+  .mobileHeading:global(.mobile-dashboard-heading) {
+    gap: 6px;
+  }
+
+  .mobileHeadingCopy h1 {
+    font-size: 22px;
+  }
+
+  .mobileHeadingCopy p {
+    max-width: 185px;
+    font-size: 10px;
+  }
+
+  .mobileGoal {
+    padding: 4px;
+  }
+
+  .mobileGoal.goalTracker {
+    gap: 5px;
+  }
+
+  .mobileGoal .goalRing {
+    width: 38px;
+    height: 38px;
+  }
+
+  .mobileGoal .goalValue {
+    font-size: 10px;
+  }
+
+  .mobileGoal.goalAction .goalActionIcon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .mobileGoal .goalActionText strong {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mobileGoal.goalAction .goalActionIcon {
+    display: none;
+  }
+
+  .mobileGoal .goalActionText strong {
+    font-size: 12px;
+  }
+}
+
+.mobileDashboard :global(.mobile-dashboard-recent-item a) {
+  color: var(--brand-primary);
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileDashboard :global(.mobile-dashboard-actions > a),
+  .practiceModes :global(.dashboard-quick-card) {
+    transition: none;
+  }
+}

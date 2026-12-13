@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, BookOpen, Check, CheckCircle2, ChevronRight, Clock3, GraduationCap, LockKeyhole, Medal, Sparkles, Target, Trophy, WandSparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, CheckCircle2, ChevronRight, Clock3, GraduationCap, LockKeyhole, Medal, Sparkles, Target, Trophy, WandSparkles } from 'lucide-react';
 import { useProgress } from '@/lib/store';
-import {dictations} from '@/lib/data';
-import { examPresets } from './content';
+import ExamHub from '@/features/exams/exam-hub';
 import ResourceView from './resource-view';
 import PersonalPassages from './personal-passages';
 import ProfileView from './profile-view';
@@ -22,9 +21,8 @@ const titles: Record<string, [string, string]> = {
   drills: ['Turn your weak spots into strengths.', 'Focused practice, built from the words in your completed sessions.'],
   mistakes: ['Every mistake is a next step.', 'Understand what needs attention and make your next session count.'],
   spellings: ['Make the right spelling second nature.', 'Review your words with simple, distraction-free flashcards.'],
-  exams: ['Practice with a little more pressure.', 'Build confidence in a focused, timed practice environment.'],
   resources: ['Your learning bookshelf.', 'Original guides to help you practice with purpose.'],
-  folders: ['A space for your practice material.', 'Bring your own passages and keep everything neatly organized.'],
+  folders: ['Saved dictations, kept personal.', 'Return to bookmarked passages or manage your own practice material.'],
   leaderboard: ['Progress is better together.', 'Your personal best is the first benchmark worth beating.'],
   achievements: ['Celebrate the work you put in.', 'Small milestones that recognize real practice.'],
   coach: ['A clearer path to your next milestone.', 'Practical recommendations grounded in your own results.'],
@@ -36,11 +34,6 @@ const titles: Record<string, [string, string]> = {
 
 function Empty({ title, text, href = '/app/practice', action = 'Start a practice session' }: {title: string; text: string; href?: string; action?: string}) {
   return <div className="learning-empty"><div className="learning-empty-icon"><BookOpen size={26}/></div><h2>{title}</h2><p>{text}</p><Link className="learning-primary" href={href}>{action}<ArrowUpRight size={16}/></Link></div>;
-}
-
-function Exams({start}: {start:(text:string,title:string,mode?:string,duration?:number)=>void}) {
-  const [selected,setSelected]=useState('ssc'); const [duration,setDuration]=useState(5);
- return <><div className="learning-notice"><Target size={18}/><p>These are configurable practice presets, not official exam rules or certified simulations. Always check your current examination notice.</p></div><div className="learning-grid learning-two">{examPresets.map(exam=><button className={`learning-card learning-exam ${selected===exam.id?'is-selected':''}`} key={exam.id} onClick={()=>setSelected(exam.id)}><div className="learning-card-top"><span className="learning-course-icon"><GraduationCap size={24}/></span><span className="learning-radio">{selected===exam.id&&<Check size={14}/>}</span></div><span className="learning-eyebrow">{exam.category}</span><h2>{exam.name}</h2><p>{exam.description}</p><span className="learning-meta">Suggested listening practice: {exam.speed} WPM</span></button>)}</div><div className="learning-panel learning-panel-heading"><div><h2>Ready for a focused session?</h2><p>The session starts when you begin typing. Submit anytime or let the timer finish.</p></div><label className="learning-inline-label">Duration<select value={duration} onChange={e=>setDuration(Number(e.target.value))}><option value={1}>1 minute</option><option value={5}>5 minutes</option><option value={10}>10 minutes</option></select></label><button className="learning-primary" onClick={()=>{const category:Record<string,string>={ssc:'SSC Stenographer','high-court':'High Court',dsssb:'DSSSB',cpct:'CPCT',ahc:'Legal',custom:'Accuracy'};const source=dictations.find(d=>d.category===category[selected])??dictations[0];start(source.text,`${examPresets.find(e=>e.id===selected)?.name} practice`,'exam',duration*60)}}>Enter practice<ArrowUpRight size={16}/></button></div></>;
 }
 
 function Coach({progress,plan=false}: {progress:Progress;plan?:boolean}) {
@@ -57,9 +50,10 @@ function Achievements({progress}: {progress:Progress}) {
 
 export default function LearningView({section}: {section:string}) {
  const progress=useProgress(); const router=useRouter(); const [title,subtitle]=titles[section]??titles.lessons;
- function start(text:string,title:string,mode='typing',duration=300){const id=crypto.randomUUID();progress.addDictation({id,title,text,description:'Original guided practice exercise',language:/[\u0900-\u097F]/.test(text)?'Hindi':'English',wpm:80,category:'Learning',difficulty:'Beginner',premium:false});router.push(`/app/practice?id=${id}&mode=${mode}&duration=${duration}`);}
+ function start(text:string,title:string,mode='typing',duration=300,origin?:'exams'){const id=crypto.randomUUID();progress.addDictation({id,title,text,description:'Original guided practice exercise',language:/[\u0900-\u097F]/.test(text)?'Hindi':'English',wpm:80,category:'Learning',difficulty:'Beginner',premium:false});router.push(`/app/practice?id=${id}&mode=${mode}&duration=${duration}${origin ? '&from=exams' : ''}`);}
  if(!progress.ready)return <div className="learning-root" aria-busy="true"><div className="learning-skeleton"/><div className="learning-skeleton"/></div>;
- return <section className="learning-root"><header className="learning-header"><span className="learning-eyebrow">YOUR LEARNING SPACE</span><h1>{title}</h1><p>{subtitle}</p></header>{['drills','mistakes','spellings'].includes(section)?<WeakReview progress={progress} start={start} section={section}/>:section==='exams'?<Exams start={start}/>:section==='resources'?<ResourceView/>:section==='folders'?<PersonalPassages/>:section==='profile'?<ProfileView/>:section==='coach'?<Coach progress={progress}/>:section==='study-plan'?<StudyPlan/>:section==='achievements'?<Achievements progress={progress}/>:section==='leaderboard'?<Empty title="Your personal best comes first" text="Community rankings will be available when the shared leaderboard service is connected. For now, every session builds your own practice history." href="/app/analytics" action="See my progress"/>:section==='admin'?<Empty title="Administrator access required" text="Cloud content management requires a configured backend and an authenticated administrator role. You can manage your own local passages now." href="/app/folders" action="Manage my passages"/>:section==='notifications'?<NotificationsView/>:null}</section>;
+ if(section==='exams')return <ExamHub state={progress.state} start={(text,title,mode,duration)=>start(text,title,mode,duration,'exams')}/>;
+ return <section className="learning-root"><header className={`learning-header ${section==='folders'?'learning-header-folders':section==='mistakes'?'learning-header-mistakes':''}`}><span className="learning-eyebrow">YOUR LEARNING SPACE</span><h1>{title}</h1><p>{subtitle}</p>{section==='folders'&&<svg className="learning-header-art" viewBox="0 0 150 96" role="img" aria-label="Saved passages and personal collections"><rect x="18" y="22" width="66" height="62" rx="9" fill="#eef6ff" stroke="#a9b9d5"/><path d="M38 42h26m-26 12h38m-38 12h20" stroke="#0f766e" strokeWidth="5" strokeLinecap="round"/><path d="M96 18l26 8v38l-26 8z" fill="#d1f5e9" stroke="#0f766e"/><path d="M107 29v28" stroke="#0f766e" strokeWidth="4"/></svg>}{section==='mistakes'&&<svg className="learning-header-art-mistakes" viewBox="0 0 150 96" role="img" aria-label="Annotated document and correction marks"><rect x="18" y="14" width="74" height="70" rx="9" fill="#eef6ff" stroke="#a9b9d5"/><path d="M32 31h46M32 44h33M32 57h40M32 70h23" stroke="#1d4ed8" strokeWidth="4" strokeLinecap="round" opacity=".45"/><path d="M84 44l42-24m-38 45l38-10" stroke="#b45309" strokeWidth="5" strokeLinecap="round"/><circle cx="126" cy="67" r="15" fill="#fee2e2" stroke="#b91c1c" strokeWidth="3"/><path d="M120 67h12" stroke="#b91c1c" strokeWidth="4" strokeLinecap="round"/></svg>}</header>{['drills','mistakes','spellings'].includes(section)?<WeakReview progress={progress} start={start} section={section}/>:section==='resources'?<ResourceView/>:section==='folders'?<PersonalPassages/>:section==='profile'?<ProfileView/>:section==='coach'?<Coach progress={progress}/>:section==='study-plan'?<StudyPlan/>:section==='achievements'?<Achievements progress={progress}/>:section==='leaderboard'?<Empty title="Your personal best comes first" text="Community rankings will be available when the shared leaderboard service is connected. For now, every session builds your own practice history." href="/app/analytics" action="See my progress"/>:section==='admin'?<Empty title="Administrator access required" text="Cloud content management requires a configured backend and an authenticated administrator role. You can manage your own local passages now." href="/app/folders" action="Manage my passages"/>:section==='notifications'?<NotificationsView/>:null}</section>;
 }
 
 

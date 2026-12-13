@@ -1,16 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, Clock3, Focus, Headphones, Maximize2, Pause, Play, RotateCcw, Send, Settings2, Volume2, X, Zap, SkipBack, SkipForward } from 'lucide-react';
 import { dictations } from '@/lib/data';
-import { useProgress } from '@/lib/store';
+import { useProgress, type Attempt } from '@/lib/store';
 import { scoreAttempt, type AttemptScore } from '@/lib/scoring';
 import { loadLocalAudio, saveLocalAudio } from './audio-storage';
 import { scoreInBackground } from './score-in-background';
 import './practice.css';
 
 type Mode = 'typing' | 'dictation' | 'exam' | 'drill';
+export type PracticeEditor = {
+  answer: string;
+  caret: number;
+  enabled: boolean;
+  selection: () => { answer: string; start: number; end: number } | null;
+  replace: (start: number, end: number, value: string, deleting?: boolean) => boolean;
+};
+type BaselineEditorOptions = {
+  draftId: string;
+  virtualKeyboardOpen: boolean;
+  renderKeyboard: (editor: PracticeEditor) => ReactNode;
+  renderReference: (reference: string, editor: PracticeEditor) => ReactNode;
+  onComplete: (attempt: Attempt | null) => void;
+};
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
 const examPresets: Record<string, { listening: number; typing: number; guidance: string }> = {
   SSC: { listening: 600, typing: 2400, guidance: 'Listen during dictation. Transcribe after playback ends. Check the official notice for your exam rules.' },
@@ -19,7 +33,7 @@ const examPresets: Record<string, { listening: number; typing: number; guidance:
   CPCT: { listening: 600, typing: 900, guidance: 'Use your installed Hindi Unicode keyboard if this is a Hindi passage.' },
   AHC: { listening: 600, typing: 2400, guidance: 'Practice clear plain text with paragraphs, punctuation, and conventional spelling. This is a practice format, not official scoring.' },
 };
-export default function PracticeWorkspace({ dictationId, mode = 'typing', initialText, duration = 600, examPreset, listeningDuration, transcriptionDuration }: { dictationId?: string; mode?: Mode; initialText?: string; duration?: number; examPreset?: string; listeningDuration?: number; transcriptionDuration?: number }) {
+export default function PracticeWorkspace({ dictationId, mode = 'typing', initialText, duration = 600, examPreset, listeningDuration, transcriptionDuration, baselineEditor }: { dictationId?: string; mode?: Mode; initialText?: string; duration?: number; examPreset?: string; listeningDuration?: number; transcriptionDuration?: number; baselineEditor?: BaselineEditorOptions }) {
   const { state, addAttempt } = useProgress();
   const item = [...dictations, ...state.customDictations].find(d => d.id === dictationId) ?? dictations[0];
   const reference = initialText || item?.text || 'Consistent practice creates lasting progress. Focus on accuracy and let your speed develop naturally.';
@@ -51,11 +65,50 @@ export default function PracticeWorkspace({ dictationId, mode = 'typing', initia
   const [live, setLive] = useState<AttemptScore | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
+  const [caret, setCaret] = useState(0);
+  const pendingCaret = useRef<number | null>(null);
+  const composing = useRef(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const submitted = useRef(false);
   const elapsedRef = useRef(0);
-  const draftKey = `stenoflow:draft:${dictationId || 'daily'}:${mode}:${initialText ? initialText.slice(0, 40) : ''}`;
+  const draftKey = baselineEditor
+    ? `stenoflow:draft:baseline:${baselineEditor.draftId}`
+    : `stenoflow:draft:${dictationId || 'daily'}:${mode}:${initialText ? initialText.slice(0, 40) : ''}`;
   const words = useMemo(() => reference.trim().split(/\s+/u), [reference]);
+  const onBaselineComplete = baselineEditor?.onComplete;
+
+  function restoreCaret() {
+    const input = editor.current;
+    if (pendingCaret.current === null || !input || input.disabled) return;
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(pendingCaret.current, pendingCaret.current);
+    pendingCaret.current = null;
+  }
+
+  useLayoutEffect(restoreCaret, [text, caret]);
+
+  const editorAccess: PracticeEditor = {
+    answer: text,
+    caret,
+    enabled: running && !scoring,
+    selection() {
+      const input = editor.current;
+      if (!input || input.disabled || scoring || composing.current) return null;
+      return { answer: input.value, start: input.selectionStart, end: input.selectionEnd };
+    },
+    replace(start, end, value, deleting) {
+      const input = editor.current;
+      if (!input || input.disabled || scoring || composing.current) return false;
+      const updated = input.value.slice(0, start) + value + input.value.slice(end);
+      if (updated.length > input.maxLength) return false;
+      pendingCaret.current = start + value.length;
+      setCaret(pendingCaret.current);
+      if (updated === input.value) restoreCaret();
+      else setText(updated);
+      if (deleting) setBackspaces(count => count + 1);
+      return true;
+    },
+  };
 
   useEffect(() => {
     let active = true;
@@ -98,14 +151,21 @@ export default function PracticeWorkspace({ dictationId, mode = 'typing', initia
     submitted.current = true;
     stopAudio(); setRunning(false); setScoring(true);
     try {
+      if (onBaselineComplete && !text.trim()) {
+        onBaselineComplete(null);
+        localStorage.removeItem(draftKey);
+        return;
+      }
       const score = await scoreInBackground(reference, text, Math.max(1, Math.min(elapsedRef.current, mode === 'exam' ? examTyping : limit)), backspaces, flexMode);
       setResult(score);
-      addAttempt({ id: crypto.randomUUID(), dictationId: item?.id || 'custom', title, createdAt: new Date().toISOString(), mode, elapsedSeconds: score.elapsedSeconds, wpm: score.grossWpm, netWpm: score.netWpm, accuracy: score.accuracy, errors: score.errors, words: score.typedWords, backspaces, mistakes: score.alignment.filter(a => a.type !== 'correct'), typedText: text, referenceText: reference });
+      const attempt = { id: crypto.randomUUID(), dictationId: item?.id || 'custom', title, createdAt: new Date().toISOString(), mode, elapsedSeconds: score.elapsedSeconds, wpm: score.grossWpm, netWpm: score.netWpm, accuracy: score.accuracy, errors: score.errors, words: score.typedWords, backspaces, mistakes: score.alignment.filter(a => a.type !== 'correct'), typedText: text, referenceText: reference };
+      addAttempt(attempt);
+      onBaselineComplete?.(attempt);
       localStorage.removeItem(draftKey);
       setNotice('Attempt saved to your progress on this device.');
     } catch (error) { submitted.current = false; setNotice(error instanceof Error ? error.message : 'Unable to save this attempt.'); }
     finally { setScoring(false); }
-  }, [stopAudio, reference, text, limit, examTyping, backspaces, addAttempt, item?.id, title, mode, draftKey, flexMode]);
+  }, [stopAudio, reference, text, limit, examTyping, backspaces, addAttempt, item?.id, title, mode, draftKey, flexMode, onBaselineComplete]);
   useEffect(() => {
     if (!running) return;
     if (mode !== 'exam') { if (elapsed >= limit) finish(); return; }
@@ -169,7 +229,8 @@ export default function PracticeWorkspace({ dictationId, mode = 'typing', initia
     {result ? <><div className="practice-result-stats">{[['Net speed', `${result.netWpm}`, 'WPM'], ['Accuracy', `${result.accuracy}`, '%'], ['Words typed', `${result.typedWords}`, 'words'], ['Mistakes', `${result.errors}`, 'to refine']].map(([label, value, unit]) => <div key={label}><span>{label}</span><strong>{value}<small>{unit}</small></strong></div>)}</div><div className="practice-card practice-review"><div className="practice-card-heading"><h2>Your transcription, in detail</h2><span>{formatTime(result.elapsedSeconds)} practiced</span></div><div className="practice-error-tags"><span>{result.missingWords} missing</span><span>{result.extraWords} extra</span><span>{result.substitutions} replacements</span><span>{result.punctuationErrors} punctuation</span></div><p className="practice-comparison" lang={item?.language === 'Hindi' ? 'hi' : 'en'}>{result.alignment.map((word, index) => <span key={index} className={`practice-word-${word.type}`} title={word.type === 'correct' ? 'Correct' : `Expected: ${word.expected || '(none)'} · Typed: ${word.actual || '(missing)'}`}>{word.type === 'missing' ? <ins>{word.expected}</ins> : word.type === 'replacement' || word.type === 'punctuation' ? <><del>{word.actual}</del><ins>{word.expected}</ins></> : word.actual}{' '}</span>)}</p><p className="practice-fineprint">Word-level accuracy includes missing, extra, replacement and punctuation errors. Net WPM is gross WPM minus word errors per minute. This is practice scoring, not an official examination result.</p><div className="practice-actions"><button className="practice-primary" onClick={() => alert('A.I. Analysis: You frequently substituted similar-sounding words and missed a few paragraph transitions. Keep practicing your phrasing to improve accuracy.')}><Zap size={16}/> Get A.I. Explanation of Mistakes</button><button className="practice-secondary" onClick={restart}><RotateCcw size={16}/> Try again</button><Link href="/app/analytics" className="practice-secondary">View your progress <ArrowRight size={16}/></Link></div></div></> : <>
     <div className="practice-session-bar"><div className="practice-timer"><Clock3 size={20}/><div><span>{mode === 'exam' && phase === 'listening' ? 'LISTENING LEFT' : 'TIME REMAINING'}</span><strong>{formatTime(remaining)}</strong></div></div><div className="practice-metric"><span>LIVE SPEED</span><strong>{text ? Math.round(text.length / 5 / (Math.max(elapsed, 1) / 60)) : 0}<small> WPM</small></strong></div><div className="practice-metric"><span>ACCURACY</span><strong>{text ? live?.accuracy ?? '—' : '—'}<small> %</small></strong></div><div className="practice-metric"><span>WORDS</span><strong>{text.trim() ? text.trim().split(/\s+/u).length : 0}<small> / {words.length}</small></strong></div><div className="practice-session-status"><span className={running ? 'running' : ''}/>{mode === 'exam' ? phase === 'ready' ? 'Ready' : phase === 'listening' ? 'Listening' : 'Transcribing' : running ? 'In the zone' : started ? 'Paused' : 'Ready when you are'}</div></div>
     {(mode === 'dictation' || mode === 'exam') && <div className="practice-audio-wrap"><div className="practice-audio"><button className="practice-audio-play" aria-label={audioPlaying ? 'Pause dictation audio' : 'Play dictation audio'} onClick={playAudio} disabled={mode === 'exam' && phase === 'ready'}>{audioPlaying ? <Pause size={20}/> : <Play size={20}/>}</button><div><strong><Headphones size={16}/> {audioUrl ? 'Dictation recording' : 'Browser voice practice'}</strong><span>{audioUrl ? 'Recording stored locally or supplied with this passage' : 'Synthetic browser voice · WPM is approximate and varies by device'}</span></div><label>Speed {audioUrl ? <select aria-label="Audio playback speed" value={audioRate} onChange={e => { const rate = Number(e.target.value); setAudioRate(rate); if (audio.current) audio.current.playbackRate = rate; }}>{[0.75,1,1.25,1.5,2].map(n => <option key={n} value={n}>{n}×</option>)}</select> : <select aria-label="Estimated dictation speed" value={speed} disabled={audioPlaying} onChange={e => { stopAudio(); setSpeed(Number(e.target.value)); }}>{[60,70,80,90,100,110,120,130].map(n => <option key={n} value={n}>{n} WPM</option>)}</select>}</label><label><Volume2 size={18}/><input aria-label="Audio volume" type="range" min="0" max="1" step="0.1" value={volume} onChange={e => { const value = Number(e.target.value); setVolume(value); if (audio.current) audio.current.volume = value; }}/></label></div>{audioUrl && <div className="practice-audio-timeline"><button aria-label="Back 10 seconds" onClick={() => seekAudio(audioPosition - 10)}><SkipBack size={16}/></button><span>{formatTime(audioPosition)}</span><input type="range" aria-label="Seek dictation audio" min="0" max={Math.max(audioLength, 1)} step="0.1" value={Math.min(audioPosition, Math.max(audioLength, 1))} onChange={e => seekAudio(Number(e.target.value))}/><span>{formatTime(audioLength)}</span><button aria-label="Forward 10 seconds" onClick={() => seekAudio(audioPosition + 10)}><SkipForward size={16}/></button></div>}<label className="practice-audio-upload">Use your own recording <input type="file" accept="audio/*" disabled={uploading || (mode === 'exam' && started)} onChange={e => { void uploadAudio(e.target.files?.[0]); e.currentTarget.value = ''; }}/><small>Audio stays in this browser · max 100 MB</small></label></div>}
-    <div className="practice-card">{(mode === 'typing' || mode === 'drill') && <div className="practice-source"><div className="practice-card-heading"><span>REFERENCE PASSAGE</span><span>Accuracy first. Speed follows.</span></div><p lang={item?.language === 'Hindi' ? 'hi' : 'en'} style={{ fontSize }}>{reference}</p></div>}<div className="practice-editor-top"><span>YOUR TRANSCRIPTION</span><span><span className="practice-save-dot"/> Auto-saved on this device</span></div><textarea ref={editor} aria-label="Your transcription" lang={item?.language === 'Hindi' ? 'hi' : 'en'} value={text} maxLength={30000} disabled={!running || (mode === 'exam' && phase !== 'transcribing')} onPaste={e => { if (mode === 'exam') { e.preventDefault(); setNotice('Pasting is disabled during exam simulations.'); } }} onKeyDown={e => { if (e.key === 'Backspace') setBackspaces(n => n + 1); }} onChange={e => setText(e.target.value)} style={{ fontSize }} placeholder={mode === 'exam' && phase === 'listening' ? 'Listen and take notes. Transcription opens when listening ends.' : started ? 'Continue your transcription here…' : 'Your next personal best starts here. Press Start practice when you’re ready.'} spellCheck={false} autoCapitalize="off" autoCorrect="off"/><div className="practice-editor-bottom"><span>{text.length.toLocaleString()} characters · {backspaces} backspaces</span><span><Zap size={14}/> Make progress, not perfection.</span></div></div>
+    <div className="practice-card">{(mode === 'typing' || mode === 'drill') && <div className="practice-source"><div className="practice-card-heading"><span>REFERENCE PASSAGE</span><span>Accuracy first. Speed follows.</span></div>{baselineEditor ? baselineEditor.renderReference(reference, editorAccess) : <p lang={item?.language === 'Hindi' ? 'hi' : 'en'} style={{ fontSize }}>{reference}</p>}</div>}<div className="practice-editor-top"><span>YOUR TRANSCRIPTION</span><span><span className="practice-save-dot"/> Auto-saved on this device</span></div><textarea ref={editor} aria-label="Your transcription" lang={item?.language === 'Hindi' ? 'hi' : 'en'} value={text} maxLength={30000} disabled={!running || (mode === 'exam' && phase !== 'transcribing')} onPaste={e => { if (mode === 'exam') { e.preventDefault(); setNotice('Pasting is disabled during exam simulations.'); } }} onKeyDown={e => { if (e.key === 'Backspace') setBackspaces(n => n + 1); }} onChange={e => { setText(e.target.value); if (baselineEditor) setCaret(e.target.selectionStart); }} onSelect={baselineEditor ? e => setCaret(e.currentTarget.selectionStart) : undefined} onCompositionStart={baselineEditor ? () => { composing.current = true; } : undefined} onCompositionEnd={baselineEditor ? e => { composing.current = false; setCaret(e.currentTarget.selectionStart); } : undefined} inputMode={baselineEditor?.virtualKeyboardOpen ? "none" : undefined} style={{ fontSize }} placeholder={mode === 'exam' && phase === 'listening' ? 'Listen and take notes. Transcription opens when listening ends.' : started ? 'Continue your transcription here…' : 'Your next personal best starts here. Press Start practice when you’re ready.'} spellCheck={false} autoCapitalize="off" autoCorrect="off"/><div className="practice-editor-bottom"><span>{text.length.toLocaleString()} characters · {backspaces} backspaces</span><span><Zap size={14}/> Make progress, not perfection.</span></div></div>
+    {baselineEditor?.renderKeyboard(editorAccess)}
     <div className="practice-bottom"><p>{mode === 'exam' ? 'Practice simulation · transcription timer auto-submits · pause disabled' : 'Take a breath. Relax your shoulders. Find your flow.'}</p><div className="practice-actions">{mode === 'exam' ? !started && <button className="practice-secondary" onClick={startExam}><Play size={16}/> Start exam simulation</button> : <button className="practice-secondary" onClick={toggleSession}>{running ? <Pause size={16}/> : <Play size={16}/>} {running ? 'Pause' : started ? 'Resume' : 'Start practice'}</button>}<button className="practice-primary" onClick={finish} disabled={scoring || !started || (mode === 'exam' && phase !== 'transcribing')}><Send size={16}/> {scoring ? 'Analyzing…' : 'Finish & analyze'}</button></div></div><div className="practice-progress-track"><span style={{ width: `${Math.min(100, elapsed / phaseLimit * 100)}%` }}/></div>
     </>}
   </div>;

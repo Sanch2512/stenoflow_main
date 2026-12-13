@@ -1,7 +1,7 @@
 .dictations-root {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 18px;
   padding-bottom: 4rem;
 }
 
@@ -9,28 +9,65 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  position: relative;
+  min-height: 150px;
+  justify-content: center;
+  padding: 18px 20px 12px;
+  border: 1px solid #dce6f3;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(238,246,255,.96), rgba(231,245,241,.78)),
+    var(--surface);
+}
+
+.dictations-header-copy {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 180px);
+}
+
+.dictations-header-art {
+  position: absolute;
+  right: 18px;
+  bottom: 20px;
+  width: 150px;
+  height: 94px;
 }
 
 .dictations-header h1 {
-  font-size: 2rem;
+  font-size: 30px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  margin: 0;
+  margin: 5px 0 4px;
 }
 
 .dictations-header p {
   color: var(--muted);
-  font-size: 1.1rem;
+  font-size: 12px;
   max-width: 600px;
+  margin: 0;
+}
+
+.dictations-eyebrow {
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
 }
 
 .dictations-toolbar {
-  margin-top: 1rem;
+  margin-top: 10px;
   display: flex;
   background: var(--surface);
-  padding: 1rem;
-  border-radius: 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 10px;
   border: 1px solid var(--border);
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
 }
 
 .dictations-search {
@@ -38,10 +75,11 @@
   align-items: center;
   gap: 0.5rem;
   flex: 1;
-  background: var(--background);
+  min-width: 0;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 0 1rem;
+  padding: 0 12px;
   height: 40px;
 }
 
@@ -51,14 +89,27 @@
   width: 100%;
   height: 100%;
   outline: none;
-  font-size: 0.95rem;
+  font-size: 12px;
   color: var(--text);
+}
+
+.dictations-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.dictations-result-count {
+  flex: 0 0 auto;
+  padding-right: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .dictations-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .dictation-category-card {
@@ -67,8 +118,9 @@
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.5rem;
+  border-radius: 14px;
+  min-height: 220px;
+  padding: 18px;
   text-decoration: none;
   color: inherit;
   transition: all 0.2s ease;
@@ -95,13 +147,13 @@
 }
 
 .dictation-category-card h3 {
-  font-size: 1.1rem;
+  font-size: 15px;
   font-weight: 600;
   margin: 0 0 0.5rem 0;
 }
 
 .dictation-category-card p {
-  font-size: 0.9rem;
+  font-size: 11px;
   color: var(--muted);
   margin: 0 0 1rem 0;
   line-height: 1.4;
@@ -112,7 +164,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 10px;
   font-weight: 500;
   color: var(--muted);
   margin-bottom: 1.5rem;
@@ -146,13 +198,105 @@
 
 .dictation-badge {
   position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  background: var(--background);
+  top: 18px;
+  right: 18px;
+  background: #fff7ed;
   border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
+  color: #9a6700;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 999px;
+}
+
+.dictation-category-super_60 {
+  border-top: 3px solid #172554;
+}
+
+.dictation-category-super_60 .dictation-card-icon {
+  background: #172554;
+  color: #fbbf24;
+  border-color: #172554;
+}
+
+.dictation-category-eduquity_100,
+.dictation-category-progressive,
+.dictation-category-ssc_previous_year {
+  border-top: 3px solid #1d4ed8;
+}
+
+.dictation-category-kc_1000,
+.dictation-category-kc_840,
+.dictation-category-kc_400,
+.dictation-category-kc_400_punc,
+.dictation-category-pitman_new_era {
+  border-top: 3px solid #0f766e;
+}
+
+.dictation-category-gd_bisht_legal,
+.dictation-category-legal_old,
+.dictation-category-vap_legal {
+  border-top: 3px solid #b45309;
+}
+
+.dictation-category-gd_bisht_legal .dictation-card-icon,
+.dictation-category-legal_old .dictation-card-icon,
+.dictation-category-vap_legal .dictation-card-icon {
+  background: #fff7ed;
+  color: #b45309;
+}
+
+.dictation-category-progressive .dictation-card-icon {
+  background: #f2efff;
+  color: #6d5bd0;
+}
+
+@media (max-width: 1050px) {
+  .dictations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .dictations-header h1 {
+    font-size: 24px;
+  }
+
+  .dictations-header {
+    min-height: 138px;
+    padding: 12px;
+  }
+
+  .dictations-header-copy {
+    max-width: calc(100% - 94px);
+  }
+
+  .dictations-header-art {
+    right: 8px;
+    bottom: 42px;
+    width: 86px;
+    height: 54px;
+  }
+
+  .dictations-toolbar {
+    align-items: stretch;
+  }
+
+  .dictations-result-count {
+    display: none;
+  }
+
+  .dictations-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dictation-category-card {
+    min-height: 190px;
+  }
+}
+
+.app-theme.dark .dictations-header,
+.app-theme.dark .dictations-toolbar {
+  border-color: var(--border);
+  background: var(--surface);
 }

@@ -3,15 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-  AudioLines,
-  Bookmark,
-  Check,
-  Search,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { ArrowUpRight, AudioLines, Bookmark, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useProgress } from '@/lib/store';
 import { dictations, wordCount } from '@/lib/data';
 import styles from './library.module.css';
@@ -30,6 +22,7 @@ export default function Library() {
   const [duration, setDuration] = useState('Any duration');
   const [history, setHistory] = useState<HistoryFilter>('All passages');
   const [sort, setSort] = useState<SortOption>('Recommended');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const all = useMemo(
     () => [...dictations, ...state.customDictations],
@@ -171,9 +164,48 @@ export default function Library() {
           <option>Up to 5 min</option>
           <option>More than 5 min</option>
         </select>
+        <button
+          type="button"
+          className={styles.mobileFilterButton}
+          aria-expanded={mobileFiltersOpen}
+          aria-controls="library-mobile-filter-panel"
+          onClick={() => setMobileFiltersOpen(open => !open)}
+        >
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          Filters
+        </button>
       </div>
 
-      <div className={styles.filterRow}>
+      {mobileFiltersOpen && (
+        <div className={styles.mobileFilterPanel} id="library-mobile-filter-panel" role="region" aria-label="Additional dictation filters">
+          <select className={styles.select} aria-label="Difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+            <option>All levels</option>
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+          <select className={styles.select} aria-label="Collection" value={category} onChange={(event) => setCategory(event.target.value)}>
+            {categories.map((value) => <option key={value}>{value}</option>)}
+          </select>
+          <select className={styles.select} aria-label="Estimated duration" value={duration} onChange={(event) => setDuration(event.target.value)}>
+            <option>Any duration</option>
+            <option>Up to 2 min</option>
+            <option>Up to 5 min</option>
+            <option>More than 5 min</option>
+          </select>
+          <select className={styles.select} aria-label="Practice history filter" value={history} onChange={(event) => setHistory(event.target.value as HistoryFilter)}>
+            <option>All passages</option>
+            <option>Previously attempted</option>
+            <option>Not attempted</option>
+            <option>Saved</option>
+          </select>
+          <button type="button" className={styles.mobileClearButton} onClick={clearFilters}>
+            <X size={14} aria-hidden="true" /> Clear filters
+          </button>
+        </div>
+      )}
+
+      <div className={styles.secondaryToolbar}>
         <div className={styles.activeFilters}>
           {activeFilters.map((filter) => (
             <span className={styles.filterChip} key={filter}>{filter}</span>
@@ -186,6 +218,20 @@ export default function Library() {
         </div>
         <div className={styles.resultsMeta}>
           <span aria-live="polite">{shown.length} of {all.length} passages</span>
+          <label className={styles.historyControl}>
+            <span>History</span>
+            <select
+              className={`${styles.select} ${styles.sortSelect}`}
+              aria-label="Practice history filter"
+              value={history}
+              onChange={(event) => setHistory(event.target.value as HistoryFilter)}
+            >
+              <option>All passages</option>
+              <option>Previously attempted</option>
+              <option>Not attempted</option>
+              <option>Saved</option>
+            </select>
+          </label>
           <select
             className={`${styles.select} ${styles.sortSelect}`}
             aria-label="Sort dictations"
@@ -198,23 +244,6 @@ export default function Library() {
             <option>Title</option>
           </select>
         </div>
-      </div>
-
-      <div className={styles.filterRow}>
-        <label className={styles.resultsMeta}>
-          Practice history
-          <select
-            className={`${styles.select} ${styles.sortSelect}`}
-            aria-label="Practice history filter"
-            value={history}
-            onChange={(event) => setHistory(event.target.value as HistoryFilter)}
-          >
-            <option>All passages</option>
-            <option>Previously attempted</option>
-            <option>Not attempted</option>
-            <option>Saved</option>
-          </select>
-        </label>
       </div>
 
       {!ready ? (
@@ -276,8 +305,7 @@ export default function Library() {
                 <div className={styles.cardFooter}>
                   {best ? (
                     <div className={styles.statusGroup}>
-                      <span className={`${styles.status} ${styles.statusCompleted}`}>
-                        <Check size={12} aria-hidden="true" />
+                      <span className={`${styles.status} ${best.accuracy > 0 ? styles.statusCompleted : styles.statusAttempted}`}>
                         Best accuracy {best.accuracy.toFixed(1)}%
                       </span>
                       <span className={styles.resultDetail}>
@@ -288,7 +316,7 @@ export default function Library() {
                   ) : (
                     <div className={styles.statusGroup}>
                       <span className={styles.status}>
-                        No completed dictation sessions
+                        {attempts.length > 0 ? 'Practised · no completed result' : 'Not attempted'}
                       </span>
                     </div>
                   )}

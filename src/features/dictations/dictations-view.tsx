@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Book, BookOpen, Crown, FileText, Filter, Headphones, Lock, Mic, Search, Shield, Target, Trophy } from 'lucide-react';
+import { ArrowRight, Book, BookOpen, Crown, FileText, Headphones, Mic, Search, Shield, Target, Trophy } from 'lucide-react';
 import './dictations.css';
 
 const dictationCategories = [
@@ -23,6 +23,24 @@ const dictationCategories = [
   { id: 'Pitman_New_Era', title: 'Pitman New Era Book', description: 'Foundational Pitman shorthand practice', badge: '', pro: false, lang: 'English', speed: 'Slow to High Speed', count: 200, icon: <Book size={24}/> },
 ];
 
+const collectionForCategory: Record<string, string> = {
+  SUPER_60: 'Pro Level Super-60 Dictations',
+  Eduquity_100: 'Most Important Dictations (Eduquity)',
+  KC_1000: 'Kailash Chandra (1000 Words)',
+  KC_840: 'Kailash Chandra (840 Words)',
+  KC_400: 'Kailash Chandra (400 Words)',
+  DSSSB_IMP: 'DSSSB Most Important Dictations',
+  KC_400_PUNC: 'Kailash Chandra (400 Words, with Punctuation)',
+  Progressive: 'Progressive Dictations',
+  SSC_Previous_Year: 'SSC Previous Year Dictations',
+  President_Speech: 'President\'s Speech Dictations',
+  Current_Affairs: 'Current Affairs Dictations',
+  GD_Bisht_Legal: 'GD Bisht Legal',
+  Legal_OLD: 'Legal Dictations',
+  vap_legal: 'Legal Dictations (Vishnu Art Press)',
+  Pitman_New_Era: 'Pitman New Era Book',
+};
+
 export default function DictationsView() {
   const [query, setQuery] = useState('');
 
@@ -31,26 +49,44 @@ export default function DictationsView() {
   return (
     <div className="dictations-root">
       <div className="dictations-header">
-        <h1>English Dictations</h1>
-        <p>Daily-use practice library — KC, Progressive, SSC PYQs, Legal, and more.</p>
+        <div className="dictations-header-copy">
+          <span className="dictations-eyebrow">ENGLISH PRACTICE</span>
+          <h1>Dictation collections</h1>
+          <p>Browse focused collections for your pace and preparation.</p>
+        </div>
+        <svg className="dictations-header-art" viewBox="0 0 170 104" role="img" aria-label="Educational books and structured practice documents">
+          <rect x="18" y="27" width="88" height="64" rx="8" fill="#eef6ff" stroke="#a9b9d5"/>
+          <rect x="28" y="39" width="68" height="7" rx="3" fill="#1d4ed8" opacity=".26"/>
+          <rect x="28" y="52" width="52" height="5" rx="2" fill="#1d4ed8" opacity=".16"/>
+          <rect x="28" y="63" width="60" height="5" rx="2" fill="#1d4ed8" opacity=".16"/>
+          <rect x="96" y="18" width="48" height="74" rx="8" fill="#172554"/>
+          <rect x="106" y="29" width="28" height="5" rx="2" fill="#fbbf24"/>
+          <rect x="106" y="42" width="20" height="4" rx="2" fill="#fff" opacity=".62"/>
+          <rect x="106" y="52" width="24" height="4" rx="2" fill="#fff" opacity=".62"/>
+          <path d="M12 96h146" stroke="#9fb3d1" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
         
         <div className="dictations-toolbar">
           <label className="dictations-search">
             <Search size={16} color="var(--muted)"/>
-            <input placeholder="Search dictation libraries..." value={query} onChange={e => setQuery(e.target.value)} />
+            <input aria-label="Search dictation collections" placeholder="Search collections" value={query} onChange={e => setQuery(e.target.value)} />
           </label>
+          <span className="dictations-result-count" aria-live="polite">{filtered.length} collections</span>
         </div>
       </div>
 
       <div className="dictations-grid">
-        {filtered.map(cat => (
-          <Link href={`/app/dictations?type=${cat.id}`} key={cat.id} className="dictation-category-card">
+        {filtered.map((cat, index) => (
+          <Link
+            href={`/app/library?collection=${encodeURIComponent(collectionForCategory[cat.id] ?? cat.title)}`}
+            key={cat.id}
+            className={`dictation-category-card dictation-category-${cat.id.toLowerCase()}`}
+          >
             <div className="dictation-card-icon">
               {cat.icon}
             </div>
-            
-            {cat.pro && <div className="dictation-pro-badge"><Lock size={12}/> {cat.badge}</div>}
-            {!cat.pro && cat.badge && <div className="dictation-badge">{cat.badge}</div>}
+
+            {cat.badge && <div className="dictation-badge">{cat.badge}</div>}
             
             <h3>{cat.title}</h3>
             <p>{cat.description}</p>
@@ -62,7 +98,8 @@ export default function DictationsView() {
             </div>
             
             <div className="dictation-action">
-              Practice Now <ArrowRight size={16}/>
+              <span>Browse passages</span>
+              <ArrowRight size={16} aria-hidden="true"/>
             </div>
           </Link>
         ))}

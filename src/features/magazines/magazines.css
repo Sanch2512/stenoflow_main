@@ -9,6 +9,29 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  position: relative;
+  min-height: 150px;
+  justify-content: center;
+  padding: 18px 20px;
+  border: 1px solid #dddff2;
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(242,239,255,.94), rgba(238,246,255,.82)),
+    var(--surface);
+}
+
+.magazine-header-copy {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 170px);
+}
+
+.magazine-header-art {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 150px;
+  height: 96px;
 }
 
 .magazine-eyebrow {
@@ -90,6 +113,21 @@
   gap: 1.5rem;
 }
 
+.issue-grid {
+  grid-template-columns: repeat(auto-fill, 280px);
+  justify-content: start;
+  gap: 16px;
+}
+
+.issue-grid .issue-card {
+  width: 280px;
+  max-width: 280px;
+}
+
+.issue-grid .issue-cover {
+  height: 190px;
+}
+
 .folder-card {
   display: flex;
   flex-direction: column;
@@ -104,6 +142,39 @@
   position: relative;
   overflow: hidden;
 }
+
+.publication-art {
+  position: relative;
+  width: 68px;
+  height: 82px;
+  margin-bottom: 14px;
+  border-radius: 7px 10px 10px 7px;
+  background: #172554;
+  border-left: 7px solid #0f766e;
+  box-shadow: 8px 7px 0 #dbeafe;
+  color: white;
+  padding: 10px 8px;
+}
+
+.publication-art span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.publication-art i {
+  display: block;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.7);
+}
+
+.publication-art i:nth-child(3) { width: 70%; }
+.publication-art i:nth-child(4) { width: 48%; }
+.publication-progressive { background: #3b2f80; border-left-color: #7c6bc9; box-shadow: 8px 7px 0 #ede9fe; }
+.publication-legal { background: #7c4a12; border-left-color: #d97706; box-shadow: 8px 7px 0 #fef3c7; }
+.publication-ssc { background: #1e3a8a; border-left-color: #60a5fa; box-shadow: 8px 7px 0 #dbeafe; }
 
 .folder-card:hover {
   border-color: var(--primary);
@@ -168,18 +239,18 @@
 
 .issue-cover {
   width: 100%;
-  aspect-ratio: 3/4;
+  height: 210px;
   background: linear-gradient(135deg, #1e293b, #0f172a);
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  padding: 16px;
   color: white;
   justify-content: space-between;
 }
 
 .issue-cover-title {
-  font-size: 1.5rem;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -192,8 +263,9 @@
 }
 
 .issue-content {
-  padding: 1.5rem;
+  padding: 14px;
   display: flex;
+  max-width: 320px;
   flex-direction: column;
   gap: 1rem;
   flex: 1;
@@ -223,6 +295,127 @@
 .issue-actions .btn {
   flex: 1;
   justify-content: center;
+}
+
+.issue-cover-wide {
+  aspect-ratio: 16 / 9;
+  min-height: 150px;
+  background:
+    linear-gradient(135deg, transparent 55%, rgba(96,165,250,.16) 55%),
+    linear-gradient(135deg, #172554, #0f766e);
+}
+
+.magazine-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.magazine-search input {
+  border: 0;
+  background: transparent;
+}
+
+.app-theme.dark .magazine-header,
+.app-theme.dark .magazine-toolbar,
+.app-theme.dark .folder-card,
+.app-theme.dark .issue-card {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+@media (max-width: 1050px) {
+  .magazine-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .issue-grid {
+    grid-template-columns: repeat(auto-fill, 280px);
+  }
+}
+
+@media (max-width: 650px) {
+  .magazine-root {
+    gap: 14px;
+  }
+
+  .magazine-header h1 {
+    font-size: 24px;
+  }
+
+  .magazine-header p {
+    font-size: 11px;
+  }
+
+  .magazine-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .magazine-search {
+    min-width: 0;
+  }
+
+  .magazine-toolbar select {
+    width: 100%;
+  }
+
+  .magazine-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .issue-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .issue-grid .issue-card {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .issue-cover {
+    height: 150px;
+  }
+
+  .magazine-header {
+    min-height: 132px;
+    padding: 12px;
+  }
+
+  .magazine-header-copy {
+    max-width: calc(100% - 100px);
+  }
+
+  .magazine-header-art {
+    right: 6px;
+    bottom: 18px;
+    width: 92px;
+    height: 58px;
+  }
+
+  .folder-card {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 108px;
+    padding: 12px;
+  }
+
+  .publication-art {
+    width: 48px;
+    height: 62px;
+    margin: 0;
+    padding: 7px 5px;
+  }
+
+  .publication-art i {
+    margin-top: 6px;
+  }
+
+  .folder-arrow {
+    position: static;
+  }
 }
 
 .icon-btn {

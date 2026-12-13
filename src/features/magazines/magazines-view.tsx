@@ -3,12 +3,19 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, BookOpen, Bookmark, ChevronRight, Download, Filter, Folder, Search, Sparkles, X, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, Bookmark, ChevronRight, Download, Search, X, LayoutGrid, BookOpen, Sparkles } from 'lucide-react';
 import { magazines, magazineFolders } from '@/lib/magazines';
 import dynamic from 'next/dynamic';
 import './magazines.css';
 
 const ReaderView = dynamic(() => import('./reader-view'), { ssr: false });
+
+function formatAddedDate(value: string) {
+  const date = new Date(`${value.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? 'Date unavailable'
+    : `${date.getUTCMonth() + 1}/${date.getUTCDate()}/${date.getUTCFullYear()}`;
+}
 
 export default function MagazinesView({ folderId, magazineId }: { folderId?: string, magazineId?: string }) {
   const router = useRouter();
@@ -32,8 +39,15 @@ export default function MagazinesView({ folderId, magazineId }: { folderId?: str
       <div className="magazine-root">
         <div className="magazine-header">
           <Link href="/app/magazines" className="practice-back" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--muted)', textDecoration: 'none', marginBottom: '1rem' }}><ArrowLeft size={16}/> Back to Magazine Library</Link>
-          <h1>{folder.name}</h1>
-          <p>{folder.description}</p>
+          <div className="magazine-header-copy"><h1>{folder.name}</h1><p>{folder.description}</p></div>
+          <svg className="magazine-header-art" viewBox="0 0 150 96" role="img" aria-label="Magazine publications">
+            <rect x="26" y="10" width="62" height="76" rx="7" fill="#eef2ff" stroke="#9aa9d2"/>
+            <rect x="38" y="22" width="38" height="6" rx="3" fill="#4f46e5" opacity=".7"/>
+            <rect x="38" y="35" width="28" height="4" rx="2" fill="#1d4ed8" opacity=".32"/>
+            <rect x="70" y="18" width="58" height="68" rx="7" fill="#172554"/>
+            <rect x="82" y="30" width="34" height="5" rx="2" fill="#c4b5fd"/>
+            <rect x="82" y="43" width="24" height="4" rx="2" fill="#fff" opacity=".62"/>
+          </svg>
         </div>
         
         <div className="magazine-toolbar">
@@ -44,7 +58,7 @@ export default function MagazinesView({ folderId, magazineId }: { folderId?: str
           </label>
         </div>
 
-        <div className="magazine-grid">
+        <div className="magazine-grid issue-grid">
           {filteredIssues.map(issue => (
             <div key={issue.id} className="issue-card">
               <div className="issue-cover">
@@ -58,7 +72,7 @@ export default function MagazinesView({ folderId, magazineId }: { folderId?: str
                 <h3>{issue.title}</h3>
                 <div className="issue-details">
                   <span>{issue.pages} Pages</span>
-                  <span>Added: {new Date(issue.addedAt).toLocaleDateString()}</span>
+                  <span>Added: {formatAddedDate(issue.addedAt)}</span>
                 </div>
                 <div className="issue-actions">
                   <Link href={`/app/magazines?folder=${folderId}&id=${issue.id}`} className="learning-primary">Read Now</Link>
@@ -85,9 +99,9 @@ export default function MagazinesView({ folderId, magazineId }: { folderId?: str
   return (
     <div className="magazine-root">
       <div className="magazine-header">
-        <span className="magazine-eyebrow">PREMIUM READING</span>
+        <span className="magazine-eyebrow">READING LIBRARY</span>
         <h1>Magazine Collections</h1>
-        <p>Explore progressive monthly dictations, previous year papers, and specialized legal magazines in an interactive reader.</p>
+        <p>Browse progressive publications and practice issues in a focused reading library.</p>
       </div>
 
       <div className="magazine-toolbar">
@@ -99,20 +113,22 @@ export default function MagazinesView({ folderId, magazineId }: { folderId?: str
         <select value={category} onChange={e => setCategory(e.target.value)}>
           {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>)}
         </select>
-        <button className="learning-secondary"><Filter size={14}/> Advanced Filters</button>
       </div>
 
       <div>
         <h2 className="magazine-section-title"><LayoutGrid size={20}/> Folders</h2>
-        <div className="magazine-grid">
+        <div className="magazine-grid issue-grid">
           {filteredFolders.map(folder => (
             <Link key={folder.id} href={`/app/magazines?folder=${folder.id}`} className="folder-card">
-              <div className="folder-icon"><Folder size={24}/></div>
+              <div className={`publication-art publication-${folder.category.toLowerCase()}`} aria-hidden="true">
+                <span>{folder.year}</span>
+                <i></i><i></i><i></i>
+              </div>
               <h3>{folder.name}</h3>
               <div className="folder-meta">
-                <span>{folder.magazineCount} Issues</span>
+                <span>{magazines.filter(issue => issue.folderId === folder.id).length} loaded issues</span>
                 <span>•</span>
-                <span>{folder.year} Collection</span>
+                <span>{folder.year}</span>
               </div>
               <ChevronRight className="folder-arrow" size={20}/>
             </Link>
@@ -126,10 +142,10 @@ export default function MagazinesView({ folderId, magazineId }: { folderId?: str
         <div className="magazine-grid">
           {magazines.slice(0, 4).map(issue => (
             <div key={issue.id} className="issue-card">
-              <div className="issue-cover" style={{ aspectRatio: '16/9' }}>
+              <div className="issue-cover issue-cover-wide">
                 <span className="issue-cover-title">{issue.title}</span>
                 <div className="issue-cover-meta">
-                  <span style={{background: 'var(--primary)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px'}}>NEW</span>
+                  <span>{issue.month} {issue.year}</span>
                 </div>
               </div>
               <div className="issue-content">
